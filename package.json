@@ -1,0 +1,23 @@
+{
+ "name": "ai-video-editor",
+ "version": "0.1.0",
+ "description": "A local timeline for vertical reels that your own AI assistant can edit",
+ "license": "MIT",
+ "private": true,
+ "repository": {"type": "git", "url": "git+https://github.com/AviNormie/AI-Video-Editor.git"},
+ "homepage": "https://github.com/AviNormie/AI-Video-Editor#readme",
+ "bugs": "https://github.com/AviNormie/AI-Video-Editor/issues",
+ "keywords": ["video-editor", "reels", "shorts", "mcp", "ai-agent", "ffmpeg"],
+ "type": "module",
+ "engines": {"node": ">=20"},
+ "bin": {"ai-video-editor-mcp": "mcp.mjs"},
+ "scripts": {"test": "node lib.test.mjs && node montage-lib.test.mjs && node mcp.test.mjs"},
+ "dependencies": {
+  "@fontsource/barlow-condensed": "6.0.1",
+  "@fontsource/chakra-petch": "6.0.1",
+  "@fontsource/figtree": "6.0.0",
+  "@fontsource/jetbrains-mono": "6.0.1",
+  "lucide-static": "1.96.0",
+  "playwright-core": "1.65.1"
+ }
+}

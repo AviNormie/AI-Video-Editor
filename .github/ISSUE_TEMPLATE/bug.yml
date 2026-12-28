@@ -1,0 +1,35 @@
+name: Something is broken
+description: A step fails, or the result looks or sounds wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: The commands you ran or what you asked your assistant. Try to repeat it with `./reel demo`.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Copy the text from the terminal. Remove private names and paths first.
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      placeholder: macOS 26, Node 22, FFmpeg 8
+    validations:
+      required: true
+  - type: input
+    id: assistant
+    attributes:
+      label: Assistant, and how it is connected
+      placeholder: Codex, opened in the folder / Claude Desktop, through MCP / none

@@ -1,0 +1,37 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg
+        run: if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update && sudo apt-get install -y ffmpeg; else brew install ffmpeg; fi
+      - name: Set up like a new user
+        run: |
+          npm ci
+          if [ "$RUNNER_OS" = Linux ]; then sudo "$(command -v node)" node_modules/playwright-core/cli.js install-deps chromium; fi
+          ./reel setup
+      - run: npm test
+      - run: .venv/bin/python cut.py --test
+      - name: Build and export the demo
+        run: |
+          ./reel demo
+          ./reel draft demo
+          test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 videos/demo/out/demo-draft.mp4)" = 384

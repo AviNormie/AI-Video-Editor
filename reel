@@ -1,0 +1,35 @@
+#!/bin/sh
+# ./reel setup | demo | new <name> [recording ...] | add <name> <clip ...> | cut <name> [--fast] [--lang hi] [--again] | library <name> | music <name> | listen <name> | stills <name> [frame ...] | open <name> | draft <name> | final <name>
+set -e; H=$(pwd); cd "$(dirname "$0")"; c=$1; n=$2; usage(){ sed -n 2p reel | cut -c3-; exit 2; }
+PY=${REEL_PYTHON:-$PWD/.venv/bin/python}; export REEL_PYTHON="$PY"
+if [ "$c" = setup ]; then
+ for t in node npm python3 ffmpeg ffprobe; do command -v $t >/dev/null || { echo "Missing: $t"; miss=1; }; done
+ [ -z "$miss" ] || { echo "Install those first (see README.md), then run ./reel setup again."; exit 1; }
+ node -e 'if(+process.versions.node.split(".")[0]<20){console.error("Node 20 or newer is needed, this is "+process.version);process.exit(1)}'
+ ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264 || { echo "This FFmpeg cannot write H.264 (no libx264). Install a full build."; exit 1; }
+ echo "1/3 page parts and the browser used for drawing"; npm ci --silent --no-fund --no-audit; node node_modules/playwright-core/cli.js install --only-shell chromium
+ echo "2/3 Python parts"; [ -x .venv/bin/python ] || python3 -m venv .venv; .venv/bin/python -m pip install -q --disable-pip-version-check -r requirements.txt
+ echo "3/3 face finder"; if [ "$(uname)" = Darwin ] && command -v swiftc >/dev/null; then mkdir -p bin; swiftc -O face.swift -o bin/face; else echo "  skipped: needs a Mac with Xcode tools. Talking videos are framed on the centre instead."; fi
+ # Linux often lacks the system libraries a browser needs, and only a real start shows it
+ node -e 'require("playwright-core").chromium.launch().then(b=>b.close()).catch(()=>process.exit(1))' || { echo "The browser used for drawing cannot start. On Linux, install what it needs, then run ./reel setup again:"; echo "  sudo $(command -v node) node_modules/playwright-core/cli.js install-deps chromium"; exit 1; }
+ echo "Ready. Try: ./reel demo"; exit 0
+fi
+[ "$c" = demo ] && n=demo
+[ -n "$n" ] || usage
+case $n in -*|*[!A-Za-z0-9_-]*) echo "Use only letters, numbers, - and _ in the name"; exit 2;; esac
+V="videos/$n"; [ "$c" = demo ] || shift 2
+abs(){ case $1 in /*) f=$1;; *) f=$H/$1;; esac; [ -f "$f" ] || { echo "No such file: $1" >&2; exit 1; }; }
+case $c in new|demo) ;; *) [ -d "$V" ] || { echo "No video called $n. Start with: ./reel new $n"; exit 1; };; esac
+case $c in
+ # links, so originals are never touched
+ new) for f in "$@"; do abs "$f"; done; mkdir -p "$V/raw" "$V/broll" "$V/library"; for f in "$@"; do abs "$f"; ln -sf "$f" "$V/raw/"; done; echo "$V is ready";;
+ add) mkdir -p "$V/library"; for f in "$@"; do abs "$f"; b=$(basename "$f"); i=$(printf %s "${b%.*}" | tr -cs 'A-Za-z0-9_-' '-' | sed 's/^-*//;s/-*$//'); t="$V/library/${i:-clip}.mp4"
+   if [ -e "$t" ] && ! [ "$t" -ef "$f" ]; then echo "There is already a clip called ${i:-clip}; rename $b first"; exit 1; fi; [ -e "$t" ] || ln -s "$f" "$t"; echo "${i:-clip}"; done;;
+ cut) "$PY" cut.py "$V" "$@";;
+ library) "$PY" library.py "$V";;
+ music) "$PY" music.py "$V/music.wav" "$@";;
+ listen) "$PY" cut.py "$V" --listen;;
+ stills|draft|final) if [ -f "$V/montage.json" ]; then node render-montage.mjs "$n" $c "$@"; else node render.mjs "$n" $c; fi;;
+ open) node player.mjs "$n";;
+ demo) sh demo/make.sh;;
+ *) usage;; esac

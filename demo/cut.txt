@@ -1,0 +1,13 @@
+reset 150 # 12 frames per beat
+add colours 0 8 fx=push id=a # a calm start
+text 1 6 type "every frame is code" y=900 id=t-a
+add @boot 0 4 label="./reel demo|%loading clips|ready" id=boot
+add @black 0 4 id=wait # silence before the hit
+add spiral 1 4 fx=punch,shake id=b # the first big hit
+text 16 4 slam "YOUR|*TIMELINE*" y=860 id=t-b
+add cells 2 3 fx=whip,rgb id=c
+add fractal 3 3 fx=punch id=d
+add spiral 5 2 fx=mirror,flash id=e
+text 20 8 tag "edited by *your assistant*" y=1390 id=t-c
+add fractal 5.5 4 fx=pull id=f
+text 28 4 slam "NOW|*YOUR TURN*" y=860 id=t-d

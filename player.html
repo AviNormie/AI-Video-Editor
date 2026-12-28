@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>AI Video Editor</title><link rel="stylesheet" href="/fonts.css">
+<style>
+:root{--bg:#0c0f1c;--p:#151a2e;--l:#273052;--t:#e9ecfb;--d:#929cc6;--y:#ffd873;--m:#76ecd2;--r:#ff8d73}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:grid;grid:auto minmax(0,1fr) auto/auto minmax(0,1fr);gap:10px;padding:10px;background:var(--bg);color:var(--t);font:15px/1.5 Figtree,system-ui;overflow:hidden}
+header{grid-column:1/-1;display:flex;gap:10px;align-items:center}header h1{font-size:17px;margin:0 auto 0 4px}
+button{font:700 14px Figtree;color:var(--t);background:#222a49;border:1px solid var(--l);border-radius:8px;padding:8px 13px;cursor:pointer}button:hover{background:#2c3660}button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:2px solid var(--y);outline-offset:1px}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--y);color:#17204d;border-color:var(--y)}.go:hover{background:#ffe39c}.ok{background:#1d4a45;border-color:#2f8375;color:var(--m)}
+#view{position:relative;height:100%;aspect-ratio:9/16;background:#000;border-radius:10px;overflow:hidden}#view canvas{position:absolute;inset:0;width:100%;height:100%}video{display:none}
+#side{background:var(--p);border:1px solid var(--l);border-radius:10px;display:flex;flex-direction:column;min-width:0}
+nav{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--l)}nav button{background:none;border-color:transparent;color:var(--d)}nav button[aria-selected=true]{background:#222a49;color:var(--t)}nav span{margin-left:auto;color:var(--d);align-self:center;padding-right:8px}
+.tab{overflow:auto;padding:16px 18px;flex:1}.tab[hidden]{display:none}
+#words{font-size:18px;line-height:1.95;max-width:72ch;user-select:none}#words i{font-style:normal;padding:2px 4px;border-radius:5px;cursor:pointer}#words i:hover{background:#2c3660}#words .x{color:#69739e;text-decoration:line-through}#words .f{box-shadow:inset 0 -3px var(--r)}#words .now{background:var(--y);color:#17204d}#words .s{background:#3b4a86}#words b{color:var(--d);font:700 12px "JetBrains Mono";margin-right:6px}
+.hint{color:var(--d);margin:0 0 12px;font-size:14px}
+#beats{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.b{border:1px solid var(--l);border-radius:10px;overflow:hidden;background:#10152a;cursor:pointer}.b.now{border-color:var(--y)}.b canvas{width:100%;display:block;aspect-ratio:1080/1003;background:#000}.b div{padding:10px 12px}.b p{margin:4px 0 8px;color:var(--d);font-size:14px}.b em{font-style:normal;color:var(--r);font-size:13px;display:block}.b input,#note{width:100%;background:#0c1022;color:var(--t);border:1px solid var(--l);border-radius:7px;padding:8px 10px;font:14px Figtree}
+.n{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--l);align-items:center}.n button:first-child{font-family:"JetBrains Mono"}.n span{flex:1}
+footer{grid-column:1/-1;background:var(--p);border:1px solid var(--l);border-radius:10px;padding:8px}#bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}#time{font:700 14px "JetBrains Mono";min-width:130px}#msg{margin-left:auto;color:var(--d)}#tl{width:100%;height:150px;display:block;touch-action:none}
+</style>
+<header><h1 id="name"></h1><button id="okcut">Approve cut</button><button id="okstory">Approve storyboard</button><button id="draft">Export draft</button><button id="final" class="go">Export final</button></header>
+<div id="view"><canvas id="c0" width="540" height="960"></canvas><canvas id="c1" width="1080" height="1920"></canvas></div>
+<div id="side"><nav role="tablist"><button data-t="t0" role="tab">Words</button><button data-t="t1" role="tab">Storyboard</button><button data-t="t2" role="tab">Notes</button><span id="stats"></span></nav>
+<section class="tab" id="t0"><p class="hint">Click a crossed-out word to bring it back. Drag across words and press Delete to cut them. Double-click to correct a spelling. Red underline: please check.</p><div id="words"></div></section>
+<section class="tab" id="t1" hidden><div id="beats"></div></section>
+<section class="tab" id="t2" hidden><p class="hint">Notes are saved with the time shown. Ask your assistant to "do my notes".</p><input id="note" placeholder="What should change here? Press Enter to save" aria-label="New note"><div id="notes"></div></section></div>
+<footer><div id="bar"><button id="play">Play</button><button id="join">Next join</button><button id="split">Split</button><button id="del">Delete clip</button><button id="undo">Undo</button><button id="redo">Redo</button><span id="time"></span><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button><span id="msg" role="status"></span></div><canvas id="tl" tabindex="0" aria-label="Timeline"></canvas></footer>
+<script type="module" src="/player.js"></script></html>

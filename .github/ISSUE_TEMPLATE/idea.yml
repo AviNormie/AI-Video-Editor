@@ -1,0 +1,11 @@
+name: Idea
+description: An effect, a scene, a format or an assistant you would like to see
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to make that you cannot make now?
+      description: A link or picture of the result helps.
+    validations:
+      required: true
